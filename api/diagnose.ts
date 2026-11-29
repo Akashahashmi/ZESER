@@ -1,10 +1,9 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import app from '../server';
+import app from '../server.ts';
 
-// This route intentionally imports the Express app statically so Vercel's
-// function bundler includes the backend rather than looking for server.ts at runtime.
+// Import the backend entry point with its explicit source extension so the
+// Vercel bundler can resolve and include it in the function artifact.
 export default function handler(_req: IncomingMessage, res: ServerResponse): void {
-  // Referencing the app also ensures the import is retained by the bundler.
   if (!app) {
     res.writeHead(500, { 'Content-Type': 'application/json; charset=utf-8' });
     res.end(JSON.stringify({
