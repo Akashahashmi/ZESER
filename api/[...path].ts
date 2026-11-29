@@ -1,9 +1,8 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import app from '../server';
+import app from '../server.ts';
 
-// A static import lets Vercel bundle server.ts and its dependencies into this
-// function. A runtime dynamic import can point at a source file that isn't
-// present in Vercel's deployed /var/task filesystem.
+// Keep the TypeScript extension explicit so the Vercel function bundler can
+// resolve the backend entry point instead of emitting an extensionless ESM import.
 export default function handler(
   req: IncomingMessage,
   res: ServerResponse
