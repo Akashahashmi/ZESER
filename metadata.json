@@ -1,0 +1,6 @@
+{
+  "name": "ZESER — Voice-First Restaurant Intelligence",
+  "description": "Every Order, Understood. Discover nearby restaurants, compare menus, and build your order naturally by voice or text.",
+  "requestFramePermissions": ["microphone", "geolocation"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
