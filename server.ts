@@ -1746,6 +1746,25 @@ app.use('/api', (_req: Request, res: Response) => {
   res.status(404).json({ error: 'API endpoint not found.' });
 });
 
+function registerErrorHandler() {
+  // Prevent leaking stack traces or internal details in production.
+  app.use((err: unknown, _req: Request, res: Response, _next: NextFunction) => {
+    const expressErr = err as { type?: string; status?: number };
+    if (expressErr?.type === 'entity.parse.failed') {
+      res.status(400).json({ error: 'Malformed JSON request body.' });
+      return;
+    }
+    if (expressErr?.type === 'entity.too.large' || expressErr?.status === 413) {
+      res.status(413).json({ error: 'Request payload too large.' });
+      return;
+    }
+    console.error('Unhandled Express error:', err);
+    if (!res.headersSent) {
+      res.status(500).json({ error: 'Internal server error.' });
+    }
+  });
+}
+
 async function startServer() {
   if (process.env.NODE_ENV !== 'production') {
     const { createServer: createViteServer } = await import('vite');
@@ -1764,22 +1783,7 @@ async function startServer() {
     }
   }
 
-  // Global error middleware: prevents leaking stack traces or internal details
-  app.use((err: unknown, _req: Request, res: Response, _next: NextFunction) => {
-    const expressErr = err as { type?: string; status?: number };
-    if (expressErr?.type === 'entity.parse.failed') {
-      res.status(400).json({ error: 'Malformed JSON request body.' });
-      return;
-    }
-    if (expressErr?.type === 'entity.too.large' || expressErr?.status === 413) {
-      res.status(413).json({ error: 'Request payload too large.' });
-      return;
-    }
-    console.error('Unhandled Express error:', err);
-    if (!res.headersSent) {
-      res.status(500).json({ error: 'Internal server error.' });
-    }
-  });
+  registerErrorHandler();
 
   app.listen(PORT, '0.0.0.0', () => {
     const hasGemini = Boolean(process.env.GEMINI_API_KEY?.trim());
@@ -1791,4 +1795,12 @@ async function startServer() {
   });
 }
 
-startServer();
+// Vercel serves the Vite build as static assets and invokes this Express app
+// through api/[...path].ts for /api/* requests. Do not start a persistent listener
+// inside a serverless function.
+export default app;
+if (process.env.VERCEL) {
+  registerErrorHandler();
+} else {
+  startServer();
+}
