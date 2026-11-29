@@ -20,8 +20,8 @@ ZESER is a React/Vite + Express/TypeScript web application featuring voice-first
 
 ### Clone the Repository
 ```bash
-git clone <YOUR_REPOSITORY_URL>
-cd <YOUR_REPOSITORY_FOLDER>
+git clone https://github.com/Akashahashmi/ZESER.git
+cd ZESER
 ```
 
 ### Create a Local `.env` File (Never Commit Secrets)
