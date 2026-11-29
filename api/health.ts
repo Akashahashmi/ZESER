@@ -1,12 +1,13 @@
-import type { VercelRequest, VercelResponse } from '@vercel/node';
+import type { IncomingMessage, ServerResponse } from 'node:http';
 
-// This lightweight endpoint deliberately avoids importing the full Express app.
-// It confirms Vercel can execute Node.js API functions independently.
-export default function handler(_req: VercelRequest, res: VercelResponse) {
-  res.status(200).json({
+// Lightweight endpoint that does not import the full Express app.
+// Confirms Vercel can execute a Node.js API function independently.
+export default function handler(_req: IncomingMessage, res: ServerResponse): void {
+  res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
+  res.end(JSON.stringify({
     status: 'ok',
     service: 'zeser',
     runtime: 'vercel-node',
-    note: 'Isolated health function is running. Full API routes are served by the catch-all function.',
-  });
+    note: 'Isolated health function is running. Other API routes use the Express catch-all.',
+  }));
 }
