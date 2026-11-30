@@ -2,6 +2,10 @@
 
 ZESER is a React/Vite + Express/TypeScript web application featuring voice-first restaurant discovery (OpenStreetMap Nominatim & Overpass), AI natural-language understanding (Google Gemini), multi-tier text-to-speech (ElevenLabs Free Plan with Gemini Charon and browser Web Speech fallbacks), Firebase Google Authentication, and PostgreSQL / Cloud SQL order persistence via Drizzle ORM.
 
+## Live Demo
+
+Try ZESER here: https://zeser-zero-fictional.ai.studio/
+
 ---
 
 ## 1. Prerequisites
